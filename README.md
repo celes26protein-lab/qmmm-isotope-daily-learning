@@ -13,7 +13,7 @@ log on purpose**, because they were the most useful part of learning.
 | Step | System | Question | Status |
 |---|---|---|---|
 | [A](A_NMA_ND/) | N-methylacetamide (NMA) in water, N–H vs N–D | What does a mass change do in QM/MM? Which quantities change, which do not? | first pass done |
-| B | Small proton-transfer model | Reaction coordinate; zero-point-energy correction for H vs D | planned |
+| B-Q | 1D proton-transfer model from step B, H vs D | Can a noisy quantum computer resolve the H/D zero-point-energy difference? Compared with exact diagonalisation | planned |
 | C | Small H-abstraction model (O–H, as in antioxidant chemistry) | Radicals / open-shell QM; barrier trends | planned |
 | D | Hydrogen isotopes in a carbon nanotube | Quantum sieving; likely needs path-integral methods rather than plain QM/MM | planned |
 
