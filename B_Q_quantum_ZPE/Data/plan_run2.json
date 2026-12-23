@@ -1,0 +1,16 @@
+{
+ "main_method": "readout correction -> full 3-qubit tomography (27 bases) -> maximum likelihood -> energy of the largest eigenvector",
+ "success": "ZPE(H)-ZPE(D) within 174 +/- 50 cm^-1 AND largest eigenvalue > 0.5 for both H and D",
+ "secondary": [
+  "no correction",
+  "readout correction only"
+ ],
+ "shots": 8192,
+ "excluded_qubits": [
+  129
+ ],
+ "dynamical_decoupling": "XY4",
+ "zne": false,
+ "note": "Method was chosen after seeing run 1 (job dclhv4u3bgfs73drtbf0), fixed before run 2.",
+ "fixed_at_utc": "2026-12-23T01:59:02.821645+00:00"
+}
