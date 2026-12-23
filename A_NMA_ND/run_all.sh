@@ -1,17 +1,19 @@
+#!/usr/bin/env bash
 # Reproduce Step A: N-H vs N-D in NMA
-# one trajectory with one random seed
-# Run inside the `amber_env` conda environment with AmberTools.
+# one trajectory per isotope, with one random seed
+# Run inside the `amber_env` conda environment with AmberTools,
+# from the A_NMA_ND folder:  bash run_all.sh
 
 set -e
 
 echo "=== Step A: build and minimization ==="
 
 # 0. Build NMA system
-tleap -f inputs/tleap.in
+tleap -f Inputs/tleap.in
 
-# 1. Classical MM minimization
+# 1. Classical MM minimization (kept for reference; not used below)
 sander -O \
-  -i inputs/min_classical.in \
+  -i Inputs/min_classical.in \
   -o min_classical.out \
   -p NMA.prmtop \
   -c NMA.inpcrd \
@@ -19,14 +21,14 @@ sander -O \
 
 # 2. PM3 QM/MM minimization
 sander -O \
-  -i inputs/min_qmmm.in \
+  -i Inputs/min_qmmm.in \
   -o min_qmmm.out \
   -p NMA.prmtop \
   -c NMA.inpcrd \
   -r min_qmmm.rst
 
 # 3. Generate deuterated topology
-python scripts/make_NMA_D.py \
+python Scripts/make_NMA_D.py \
   NMA.prmtop \
   NMA_D.prmtop
 
@@ -34,14 +36,14 @@ python scripts/make_NMA_D.py \
 echo "=== Experiment 1: single-point H vs D ==="
 
 sander -O \
-  -i inputs/sp_pm3.in \
+  -i Inputs/sp_pm3.in \
   -o sp_H.out \
   -p NMA.prmtop \
   -c min_qmmm.rst \
   -r sp_H.rst
 
 sander -O \
-  -i inputs/sp_pm3.in \
+  -i Inputs/sp_pm3.in \
   -o sp_D.out \
   -p NMA_D.prmtop \
   -c min_qmmm.rst \
@@ -51,7 +53,7 @@ sander -O \
 echo "=== Experiment 2: 0.5 ps QM/MM MD, H vs D ==="
 
 sander -O \
-  -i inputs/md_pm3_long.in \
+  -i Inputs/md_pm3_0.5ps.in \
   -o md_H_long.out \
   -p NMA.prmtop \
   -c min_qmmm.rst \
@@ -59,7 +61,7 @@ sander -O \
   -x md_H_long.nc
 
 sander -O \
-  -i inputs/md_pm3_long.in \
+  -i Inputs/md_pm3_0.5ps.in \
   -o md_D_long.out \
   -p NMA_D.prmtop \
   -c min_qmmm.rst \
@@ -88,7 +90,7 @@ CPP
 echo "=== Fourier analysis ==="
 
 # 0.5 = MD timestep in fs
-python scripts/analyze_nh_spectrum.py \
+python Scripts/analyze_nh_spectrum.py \
   dist_H_long.dat \
   dist_D_long.dat \
   0.5
