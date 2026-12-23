@@ -1,0 +1,115 @@
+#1 Install
+!pip install -q "python-dateutil<3" qiskit qiskit-aer qiskit-ibm-runtime
+
+#2 Setting
+----------
+
+JOB_ID = None          # If the connection drops after the main job is sent, enter the job ID here and rerun from the top
+
+SHOTS = 8192           # shots per circuit
+MAX_SECONDS = 300      # time limit for the main job (seconds)
+N = 3
+
+import json, datetime, itertools
+import numpy as np
+import matplotlib.pyplot as plt
+import qiskit, qiskit_ibm_runtime
+from qiskit import QuantumCircuit, transpile
+from qiskit.quantum_info import SparsePauliOp, Operator, Statevector, Pauli
+from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2 as Sampler
+print("qiskit", qiskit.__version__, "/ runtime", qiskit_ibm_runtime.__version__)
+
+# Circuit angles optimised in step 4
+THETA = {
+    "H": [0.6988322458, -0.5496058678, 0.4700462033, 1.3948951929, 1.417926313, 2.0618060073, 0.552184376, 0.2767728367, -0.202245002],
+    "D": [-3.7955928598, 1.1443076448, -1.1084401157, -3.0241537125, 1.1131485199, 1.5633793454, 1.3566708278, 0.2750153786, 2.9698852514],
+}
+
+def hamiltonian_cm(mass_amu):
+    x = np.linspace(-0.70, 0.70, 16) * 1.8897261246
+    h = x[1] - x[0];
+
+    #3  API key
+    -------
+    from getpass import getpass
+key = getpass("APIキーを貼ってEnter: ").strip()
+finder = QiskitRuntimeService(channel="ibm_quantum_platform", token=key)
+open_plans = [i for i in finder.instances() if str(i.get("plan", "")).lower() == "open"]
+assert open_plans, "無料のOpen Planが見つかりません"
+service = QiskitRuntimeService(channel="ibm_quantum_platform", token=key, instance=open_plans[0]["crn"])
+del key
+backend = service.backend("ibm_kingston")
+if not JOB_ID:
+    assert backend.status().operational, "ibm_kingston は今使えません。時間をおいてください"
+print("残り時間:", service.usage().get("usage_remaining_seconds"), "秒")
+print("装置:", backend.name)
+
+#4 Choose the qubits and build the circuits
+#Qubit 129 is excluded. From the remaining qubits, this cell picks the three connected
+qubits with the lowest total error estimate, based on the calibration data published
+for the device.
+-----------
+EXCLUDED = {129}
+target = backend.target
+two_q = next(g for g in ("cz", "ecr", "cx") if g in target.operation_names)
+edge_err = {}
+for pair, prop in target[two_q].items():
+    if prop is not None and prop.error is not None:
+        e = frozenset(pair); edge_err[e] = min(prop.error, edge_err.get(e, 1.0))
+near = {}
+for e in edge_err:
+    a, b = tuple(e); near.setdefault(a, set()).add(b); near.setdefault(b, set()).add(a)
+
+def qubit_error(q):
+    ro, sx, props = target["measure"][(q,)].error, target["sx"][(q,)].error, target.qubit_properties[q]
+    if None in (ro, sx, props.t1, props.t2): return 1.0
+    return ro + 6*sx + 1e-6/props.t1 + 1e-6/props.t2      # assumes a circuit duration of about 1 microsecond
+
+lines = [(a, m, b) for m in near if m not in EXCLUDED
+         for a, b in itertools.permutations(sorted(near[m] - EXCLUDED), 2) if a < b]
+score = lambda l: 2*edge_err[frozenset(l[:2])] + 2*edge_err[frozenset(l[1:])] + sum(map(qubit_error, l))
+layout = list(min(lines, key=score))
+print("Qubits:", layout, f"/ total error estimate: {score(layout):.2%}")
+
+def tr(qc, level):
+    return transpile(qc, backend, initial_layout=layout, optimization_level=level, seed_transpiler=7)
+
+circuits, keys = [], []
+for j, b in enumerate(BASES):
+    for s in ("H", "D"):
+        circuits.append(tr(measured_circuit(s, b), 3)); keys.append((s, j))
+for bits in range(8):
+    qc = QuantumCircuit(3)
+    for q in range(3):
+        if (bits >> q) & 1: qc.x(q)
+    qc.measure_all()
+    circuits.append(tr(qc, 0)); keys.append(("cal", bits))
+
+rep = getattr(backend, "default_rep_delay", None) or 250e-6
+estimate_s = len(circuits) * SHOTS * (rep + 15e-6)
+print("Circuits:", len(circuits), "/ estimated time for the main job: about", round(estimate_s), "s")
+
+#5 Small test
+def submit(circs, shots, limit):
+    sampler = Sampler(mode=backend)
+    sampler.options.max_execution_time = limit
+    sampler.options.dynamical_decoupling.enable = True
+    sampler.options.dynamical_decoupling.sequence_type = "XY4"
+    return sampler.run([(c,) for c in circs], shots=shots)
+
+test_ok = False
+if JOB_ID:
+    print("JOB_ID is set, so no test job is sent")
+else:
+    i_test = keys.index(("H", BASES.index("ZZZ")))
+    test_job = submit([circuits[i_test]], 1024, 60)
+    print("Test job ID:", test_job.job_id(), " waiting for the result...")
+    c = test_job.result()[0].data.meas.get_counts()
+    measured = np.array([c.get(format(b, "03b"), 0) for b in range(8)]) / 1024
+    overlap = np.minimum(np.abs(PSI["H"])**2, measured).sum()
+    test_ok = bool(overlap > 0.85)
+    print(f"Overlap with theory: {overlap:.1%}")
+    print("Time used by the test:", test_job.usage(), "s / estimated time for the main job: about", round(estimate_s), "s")
+    print("PASS" if test_ok else "FAIL: too far from theory. The main job cannot be sent.")
+
+    
