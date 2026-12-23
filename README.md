@@ -1,38 +1,65 @@
 # QM/MM Learning Log: Hydrogen Isotope Effects
 
-A learning log of QM/MM simulations with AmberTools (`sander`),
-aimed at hydrogen/deuterium isotope effects. Each step is a small, reproducible
-experiment. **Negative results, mistakes and unverified points are kept in the
-log on purpose**, because they were the most useful part of learning.
+A learning log of hydrogen/deuterium isotope effects, from QM/MM simulations with
+AmberTools (`sander`) to a small experiment on a real quantum computer. Each step is a
+small, documented experiment. **Negative results, mistakes and unverified points are
+kept in the log on purpose**, because they were the most useful part of learning.
 
-> **Status:** Step A is in progress (first full pass done, replicates not yet run).
-> Steps B–D are planned. This is a learning project, not a validated protocol.
+> **Status (December 2026):** Step A: first full pass done, replicates not yet run.
+> Step B-Q: two hardware runs done. Steps B, C and D are planned.
+> This is a learning project, not a validated protocol.
 
 ## Roadmap
+
+Each step has its own folder and README once it has started.
 
 | Step | System | Question | Status |
 |---|---|---|---|
 | [A](A_NMA_ND/) | N-methylacetamide (NMA) in water, N–H vs N–D | What does a mass change do in QM/MM? Which quantities change, which do not? | first pass done |
-| B-Q | 1D proton-transfer model from step B, H vs D | Can a noisy quantum computer resolve the H/D zero-point-energy difference? Compared with exact diagonalisation | planned |
+| B | Small proton-transfer model (QM/MM) | Reaction coordinate; zero-point-energy correction for H vs D | planned |
+| [B-Q](B_Q_quantum_ZPE/) | 1D model of proton transfer on a quantum computer, H vs D | Can a noisy quantum computer resolve the H/D zero-point-energy difference? | run 1 failed, run 2 passed |
 | C | Small H-abstraction model (O–H, as in antioxidant chemistry) | Radicals / open-shell QM; barrier trends | planned |
 | D | Hydrogen isotopes in a carbon nanotube | Quantum sieving; likely needs path-integral methods rather than plain QM/MM | planned |
 
+## Results so far
+
+- **A: mass changes the motion, not the electronic energy.** In a single-point PM3 QM/MM
+  calculation, the energy and charges were identical for N–H and N–D. In a 0.5 ps
+  trajectory, the stretching peak moved from 3361 to 2477 cm⁻¹. This is one trajectory
+  with one random seed.
+- **B-Q: the planned method failed first, then a new one passed.** The exact H/D
+  zero-point-energy difference of the model is 174 cm⁻¹. On `ibm_kingston`, run 1 gave
+  751 ± 38. After a diagnosis of the saved data, I fixed a new method before run 2,
+  which gave 173 ± 1 (shot noise only). This is a 3-qubit toy model that a laptop solves
+  exactly, so it shows no quantum advantage.
+
 ## Environment
+
+**QM/MM (steps 0–4 and A)**
 
 - macOS, conda environment `amber_env`
 - AmberTools 24.8 (conda-forge build `cuda_None_nompi`: CPU only, no pmemd)
 - `tleap`, `sander` (QM/MM), `cpptraj`, ParmEd
-- Force field: ff14SB
-- Water model: TIP3P
-- Solvation : `solvatebox ... 10.0` (Å)
+- Force field: ff14SB; water model: TIP3P; solvation: `solvatebox ... 10.0` (Å)
 - QM methods tried: PM3, AM1, PM6, DFTB3 (semi-empirical / tight-binding)
+
+**Quantum computing (step B-Q)**
+
+- Google Colab, Qiskit 2.6.3, qiskit-ibm-runtime 0.53.0
+- IBM Quantum Open Plan (free), device `ibm_kingston`
 
 ## Foundations (done before step A)
 
-Steps 0–4 were performed on N-methylacetamide (NMA = `ACE`+`NME`) and on the alanine
-dipeptide (`ACE ALA NME`) in water. The NMA-in-water setup was based on the system 
-used in Ross Walker's AMBER tutorial, A Simple Coupled Potential QM/MM Simulation. 
-The input settings in this repository are my own and are not intended to reproduce the tutorial exactly.
+Steps 0–4 used N-methylacetamide (NMA = `ACE`+`NME`) and the alanine dipeptide
+(`ACE ALA NME`) in water. The main lesson: Mulliken charges depend strongly on the QM
+method and on where the QM/MM boundary is cut.
+
+<details>
+<summary>Show steps 0–4 and selected numbers</summary>
+
+The NMA-in-water setup was based on the system used in Ross Walker's AMBER tutorial,
+A Simple Coupled Potential QM/MM Simulation. The input settings in this repository are
+my own and are not intended to reproduce the tutorial exactly.
 
 | Step | System / QM region | Calculation | What was learned |
 |---|---|---|---|
@@ -42,7 +69,7 @@ The input settings in this repository are my own and are not intended to reprodu
 | 3 | Same dipeptide and structure | single points with PM3, AM1, PM6, DFTB3 | Mulliken charges depend strongly on the QM method |
 | 4 | Same structure, PM6 | single points, QM region = ALA / ACE+ALA / whole dipeptide | charges near the boundary depend strongly on where the boundary is cut |
 
-Selected numbers (alanine dipeptide, converged NPT structure, Mulliken charges):
+Mulliken charges for the alanine dipeptide (converged NPT structure):
 
 | Atom (ALA) | PM3 | AM1 | PM6 | DFTB3 |
 |---|---|---|---|---|
@@ -56,10 +83,12 @@ Selected numbers (alanine dipeptide, converged NPT structure, Mulliken charges):
 | ACE+ALA | 16 | 1 | -0.391 | 0.395 | -0.455 |
 | whole dipeptide | 22 | 0 | -0.384 | 0.548 | -0.644 |
 
-These calculations were performed on a single structure, using one calculation 
-per condition. They demonstrate how large the observed differences can be, but 
-they are not benchmarks. No experimental data or higher-level electronic-structure 
-calculations were used to determine which charge distribution is "correct."
+These calculations used a single structure and one calculation per condition. They show
+how large the differences can be, but they are not benchmarks. No experimental data or
+higher-level electronic-structure calculations were used to determine which charge
+distribution is "correct".
+
+</details>
 
 ## Lessons learned (mistakes included)
 
@@ -77,28 +106,42 @@ calculations were used to determine which charge distribution is "correct."
 5. **Tools can fail silently.** ParmEd's command line printed "command not
    recognized", still wrote the output file and ended with "Done!"; the file was unchanged.
    Always re-read the result (see step A).
+6. **A good simulation is not a hardware result.** In step B-Q, the error correction
+   worked on simulated devices and failed on the real one.
+7. **A method found after seeing the data needs new data.** In step B-Q, I fixed the new
+   method and the success criterion before measuring again.
 
-## Scope and Limitations
+## Scope and limitations
 
-The calculations in Steps 0–4 are learning experiments, not systematic benchmarks.
+These are learning experiments on specific setups, not systematic benchmarks.
 
-In particular:
-no statistical replicates were performed;
-no convergence study with respect to simulation length was performed;
-no systematic QM-method benchmark was performed;
-no comparison with experimental observables was performed;
-no higher-level QM reference calculation was used.
+- **Steps 0–4 and A:** no replicates, no convergence study with respect to simulation
+  length, no systematic QM-method benchmark, no comparison with experiment, and no
+  higher-level QM reference
+- **Step B-Q:** a toy model with assumed well positions, and one successful run that has
+  not been repeated
 
-The numerical results should therefore be interpreted as observations from specific computational setups, rather than general quantitative conclusions about QM/MM accuracy.
+The numbers are observations, not general conclusions about the accuracy of QM/MM or
+quantum computers.
 
-## Future Direction
+## Future direction
 
-The longer-term goal is to understand where conventional QM/MM is useful for isotope effects and where it becomes insufficient.
-In particular, the project will explore the transition from:
+The longer-term goal is to understand where conventional QM/MM is useful for isotope
+effects and where it becomes insufficient:
 
 classical MD → QM/MM → zero-point effects → proton transfer → isotope-dependent dynamics → nuclear quantum effects
 
-Step D is expected to be especially important because phenomena such as quantum sieving may require methods that explicitly account for nuclear quantum effects, rather than simply changing hydrogen masses in a conventional QM/MM simulation.
+Next steps:
+
+- Step A: replicates with different random seeds
+- Step B: a QM/MM energy profile for proton transfer, which can then replace the model
+  potential in step B-Q
+- Step D: quantum sieving, which may need methods that treat nuclear quantum effects
+  explicitly instead of only changing hydrogen masses
+
+## Acknowledgement
+
+Step B-Q was developed with the help of an AI assistant (Claude). Details are in its README.
 
 ## License
 
