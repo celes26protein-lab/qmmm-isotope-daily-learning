@@ -1,0 +1,102 @@
+#1 Setting for the Google Colab
+--Setting--
+import json
+import numpy as np
+import matplotlib.pyplot as plt
+
+BARRIER_KCAL = 4.1    # barrier height (kcal/mol)
+X0_ANG       = 0.35   # well positions +-x0 (Angstrom); assumed value
+
+N_FINE, L_FINE = 401, 1.20    # fine grid: number of points, range +-L (Angstrom)
+N_QC,   L_QC   = 16,  0.70    # for the quantum computer: 16 points = 4 qubits
+TOL_CM = 1.0                  # allowed error (cm^-1)
+
+# Unit converting
+HARTREE_TO_CM   = 219474.6313632
+HARTREE_TO_KCAL = 627.5094740631
+ANG_TO_BOHR     = 1.8897261246
+AMU_TO_ME       = 1822.888486
+CM_TO_KCAL      = HARTREE_TO_KCAL / HARTREE_TO_CM
+
+MASS = {"H": 1.00782503 * AMU_TO_ME, "D": 2.01410178 * AMU_TO_ME}
+
+#2 Double well and Hamiltonian
+--𝑉(𝑥)=𝑉𝑏[(𝑥/𝑥0)2−1]2 --
+def potential(x_bohr):
+    vb = BARRIER_KCAL / HARTREE_TO_KCAL
+    return vb * ((x_bohr / (X0_ANG * ANG_TO_BOHR))**2 - 1)**2
+
+def hamiltonian(mass, n, L_ang):
+    x = np.linspace(-L_ang, L_ang, n) * ANG_TO_BOHR
+    h = x[1] - x[0]
+    i = np.arange(n)
+    d = i[:, None] - i[None, :]
+    safe = np.where(d == 0, 1, d)
+    T = np.where(d == 0, np.pi**2 / 3, 2.0 * (-1.0)**d / safe**2) / (2 * mass * h**2)
+    return x, T + np.diag(potential(x))
+
+def solve(mass, n, L_ang):
+    x, H = hamiltonian(mass, n, L_ang)
+    E, psi = np.linalg.eigh(H)
+    return x / ANG_TO_BOHR, E * HARTREE_TO_CM, psi / np.sqrt(x[1] - x[0])
+
+# Check: compare with the harmonic oscillator, whose exact energies are (n + 1/2)
+_x = np.linspace(-8, 8, 201); _h = _x[1] - _x[0]
+_d = np.arange(201)[:, None] - np.arange(201)[None, :]
+_T = np.where(_d == 0, np.pi**2/3, 2.0*(-1.0)**_d/np.where(_d == 0, 1, _d)**2) / (2*_h**2)
+_E = np.linalg.eigvalsh(_T + np.diag(0.5*_x**2))[:4]
+print("Harmonic oscillator:", _E.round(6), " exact: [0.5 1.5 2.5 3.5]")
+assert np.allclose(_E, [0.5, 1.5, 2.5, 3.5], atol=1e-6)
+
+#3 Step 1: solve on a fine grid (reference)
+-------
+fine = {s: solve(m, N_FINE, L_FINE) for s, m in MASS.items()}
+check = {s: solve(m, 2*N_FINE - 1, L_FINE)[1] for s, m in MASS.items()}
+
+barrier_cm = BARRIER_KCAL / CM_TO_KCAL
+print(f"Barrier: {barrier_cm:.1f} cm^-1 ({BARRIER_KCAL} kcal/mol)\n")
+print(f"{'':3}{'E0 = ZPE':>12}{'E1':>10}{'E1-E0':>10}   (cm^-1)")
+for s in MASS:
+    E = fine[s][1]
+    print(f"{s:3}{E[0]:12.1f}{E[1]:10.1f}{E[1]-E[0]:10.1f}")
+
+zpe_H, zpe_D = fine["H"][1][0], fine["D"][1][0]
+dzpe = zpe_H - zpe_D
+print(f"\nZPE difference (H - D): {dzpe:.1f} cm^-1 = {dzpe*CM_TO_KCAL:.3f} kcal/mol")
+
+grid_change = max(abs(fine[s][1][:2] - check[s][:2]).max() for s in MASS)
+print(f"Change when the grid spacing is halved: {grid_change:.1e} cm^-1")
+assert grid_change < 0.01, "The fine grid is not converged. Increase N_FINE."
+assert zpe_H > zpe_D
+print("PASS: the ZPE of H is larger than that of D")
+
+#4 Step 2: reduce to 16 points (4 qubits)
+-------
+coarse = {s: solve(m, N_QC, L_QC) for s, m in MASS.items()}
+
+print(f"16-point grid, range +-{L_QC} Angstrom\n")
+print(f"{'':3}{'Level':>6}{'Fine grid':>14}{'16 points':>12}{'Error':>12}   (cm^-1)")
+worst = 0
+for s in MASS:
+    for k in range(2):
+        a, b = fine[s][1][k], coarse[s][1][k]
+        worst = max(worst, abs(b - a))
+        print(f"{s:3}{'E'+str(k):>6}{a:14.3f}{b:12.3f}{b-a:12.3f}")
+
+print(f"\nLargest error: {worst:.3f} cm^-1 (allowed: {TOL_CM})")
+assert worst < TOL_CM, "16 points are not enough. Adjust L_QC slightly."
+print("PASS: ready for the 4-qubit problem")
+
+#5 Graph
+------
+# B-Q steps 1 and 2: H and D in a double well (exact solution and 16-point grid)
+
+This notebook numerically solves the energies of a proton (H) and a deuteron (D) moving
+in a one-dimensional double well. The results are the **reference** used later to judge
+the quantum computer's answers.
+
+**How to use:** Runtime → Run all. No GPU is needed.
+
+**Note:** This is a toy model. The barrier (4.1 kcal/mol) is close to the high-level
+literature value for malonaldehyde, but the well positions (±0.35 Å) are assumed.
+The results are not predictions for a real molecule.
