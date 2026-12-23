@@ -114,14 +114,14 @@ B_Q_quantum_ZPE/
 │   ├── BQ_step5_noise.ipynb
 │   ├── BQ_real_hardware.ipynb
 │   └── BQ_real_hardware_run2.ipynb
-├── data/
+├── Data/
 │   ├── raw_counts_real.json
 │   ├── raw_counts_run2.json
 │   └── plan_run2.json
 └── results/
-    ├── result_real.json
-    ├── result_real.png
-    ├── result_run2.json
+    ├── result_real_hd.json
+    ├── result_real_hd.png
+    ├── raw_counts_run2.json
     └── result_run2.png
 ```
 
