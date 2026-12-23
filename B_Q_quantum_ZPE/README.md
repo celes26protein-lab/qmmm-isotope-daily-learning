@@ -91,7 +91,7 @@ The main component had a weight of 97.8% (H) and 97.9% (D). Each ZPE is still ab
 | Device | `ibm_kingston` | `ibm_kingston` |
 | Physical qubits (0, 1, 2) | 129, 118, 109 | 148, 149, 150 |
 | Circuits × shots | 52 × 16384 | 62 × 8192 |
-| Job ID | `dclhv4u3bgfs73drtbf0` | `RUN2_JOB_ID` |
+| Job ID | `dclhv4u3bgfs73drtbf0` | `dclip1kf4m3s73chp740` |
 
 QPU time is stored as `usage_seconds` in the raw data files. Software: Qiskit 2.6.3, qiskit-ibm-runtime 0.53.0.
 
