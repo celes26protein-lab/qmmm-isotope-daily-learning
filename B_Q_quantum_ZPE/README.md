@@ -109,7 +109,7 @@ B_Q_quantum_ZPE/
 ├── README.md
 ├── diagnose_run1.py
 ├── notebooks/
-│   ├── BQ_step1_2_double_well.ipynb
+│   ├── BQ_step1_2.ipynb
 │   ├── BQ_step3_4_qubits_circuit.ipynb
 │   ├── BQ_step5_noise.ipynb
 │   ├── BQ_real_hardware.ipynb
