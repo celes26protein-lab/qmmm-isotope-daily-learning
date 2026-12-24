@@ -139,6 +139,9 @@ Next steps:
 - Step D: quantum sieving, which may need methods that treat nuclear quantum effects
   explicitly instead of only changing hydrogen masses
 
+  ## Test
+![Reproduce](https://github.com/celes26protein-lab/qmmm-isotope-daily-learning/actions/workflows/reproduce.yml/badge.svg)
+
 ## Acknowledgement
 
 Step B-Q was developed with the help of an AI assistant (Claude). Details are in its README.
