@@ -1,9 +1,9 @@
 # QM/MM Learning Log: Hydrogen Isotope Effects
 
+![Reproduce](https://github.com/celes26protein-lab/qmmm-isotope-daily-learning/actions/workflows/reproduce.yml/badge.svg)
+
 A learning log of hydrogen/deuterium isotope effects, from QM/MM simulations with
-AmberTools (`sander`) to a small experiment on a real quantum computer. Each step is a
-small, documented experiment. **Negative results, mistakes and unverified points are
-kept in the log on purpose**, because they were the most useful part of learning.
+AmberTools (`sander`) to a small experiment on a real quantum computer.
 
 > **Status (December 2026):** Step A: first full pass done, replicates not yet run.
 > Step B-Q: two hardware runs done. Steps B, C and D are planned.
@@ -138,9 +138,6 @@ Next steps:
   potential in step B-Q
 - Step D: quantum sieving, which may need methods that treat nuclear quantum effects
   explicitly instead of only changing hydrogen masses
-
-  ## Test
-![Reproduce](https://github.com/celes26protein-lab/qmmm-isotope-daily-learning/actions/workflows/reproduce.yml/badge.svg)
 
 ## Acknowledgement
 
