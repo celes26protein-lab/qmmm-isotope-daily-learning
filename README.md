@@ -1,5 +1,5 @@
 # QM/MM Learning Log: Hydrogen Isotope Effects
--
+
 ![Reproduce](https://github.com/celes26protein-lab/qmmm-isotope-daily-learning/actions/workflows/reproduce.yml/badge.svg)
 
 A learning log of hydrogen/deuterium isotope effects, from QM/MM simulations with
