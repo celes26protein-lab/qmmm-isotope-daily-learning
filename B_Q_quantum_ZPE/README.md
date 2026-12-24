@@ -148,3 +148,10 @@ The hardware notebooks need your own IBM Quantum API key; the first three run as
 
 - Repeat run 2 unchanged to test reproducibility.
 - Replace the model potential with an energy profile from step B (QM/MM).
+- 
+## Related work
+
+- Proton dynamics in a double well on a two-qubit ion-trap device: [arXiv:2204.08571](https://arxiv.org/abs/2204.08571)
+- Virtual distillation, which also targets the dominant eigenvector of a noisy state: [arXiv:2011.07064](https://arxiv.org/abs/2011.07064)
+
+This project does not claim a new method. It applies known ideas to an H/D comparison and documents one failed and one successful run.
