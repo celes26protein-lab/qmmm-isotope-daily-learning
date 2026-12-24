@@ -133,6 +133,9 @@ python diagnose_run1.py data/raw_counts_real.json
 
 To rerun the hardware notebooks you need your own IBM Quantum API key. Type it into the prompt and never save it in a notebook.
 
+## Test
+![Reproduce](https://github.com/celes26protein-lab/qmmm-isotope-daily-learning/actions/workflows/reproduce.yml/badge.svg)
+
 ## Next steps
 
 - Repeat run 2 unchanged to test reproducibility.
