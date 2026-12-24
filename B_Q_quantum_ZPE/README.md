@@ -148,7 +148,3 @@ The hardware notebooks need your own IBM Quantum API key; the first three run as
 
 - Repeat run 2 unchanged to test reproducibility.
 - Replace the model potential with an energy profile from step B (QM/MM).
-
-## Acknowledgement
-
-The plan, code, analysis and this text were developed with the help of an AI assistant (Claude). I ran the notebooks and the hardware jobs and checked the outputs.
