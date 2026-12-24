@@ -21,6 +21,8 @@ Each step has its own folder and README once it has started.
 | C | Small H-abstraction model (O–H, as in antioxidant chemistry) | Radicals / open-shell QM; barrier trends | planned |
 | D | Hydrogen isotopes in a carbon nanotube | Quantum sieving; likely needs path-integral methods rather than plain QM/MM | planned |
 
+<img width="100%" src="https://raw.githubusercontent.com/celes26protein-lab/celes26protein-lab/main/tunnelling_H_vs_D.svg" alt="Proton and deuteron tunnelling in a model double well"/>
+
 ## Results so far
 
 - **A: mass changes the motion, not the electronic energy.** In a single-point PM3 QM/MM
