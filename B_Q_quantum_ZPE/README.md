@@ -133,6 +133,17 @@ python diagnose_run1.py data/raw_counts_real.json
 
 To rerun the hardware notebooks you need your own IBM Quantum API key. Type it into the prompt and never save it in a notebook.
 
+## Run the notebooks
+| Notebook | |
+|---|---|
+| Steps 1-2: double well | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/celes26protein-lab/qmmm-isotope-daily-learning/blob/main/B_Q_quantum_ZPE/notebooks/BQ_step1_2.ipynb) |
+| Steps 3-4: qubits and circuit | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/celes26protein-lab/qmmm-isotope-daily-learning/blob/main/B_Q_quantum_ZPE/notebooks/BQ_step3_4_qubits_circuit.ipynb) |
+| Step 5: noisy simulation | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/celes26protein-lab/qmmm-isotope-daily-learning/blob/main/B_Q_quantum_ZPE/notebooks/BQ_step5_noise.ipynb) |
+| Run 1 on hardware | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/celes26protein-lab/qmmm-isotope-daily-learning/blob/main/B_Q_quantum_ZPE/notebooks/BQ_real_hardware.ipynb) |
+| Run 2 on hardware | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/celes26protein-lab/qmmm-isotope-daily-learning/blob/main/B_Q_quantum_ZPE/notebooks/BQ_real_hardware_run2.ipynb) |
+
+The hardware notebooks need your own IBM Quantum API key; the first three run as they are.
+
 ## Next steps
 
 - Repeat run 2 unchanged to test reproducibility.
